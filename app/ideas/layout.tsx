@@ -10,8 +10,8 @@ const instrument = Instrument_Serif({ weight: "400", style: ["normal", "italic"]
 const barlow = Barlow_Semi_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-barlow", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Ideas studio | State. Not Situation.",
-  description: "A private working space for ideas, conversations and possible beginnings.",
+  title: "Psychology Studio | State. Not Situation.",
+  description: "Workshop development.",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
