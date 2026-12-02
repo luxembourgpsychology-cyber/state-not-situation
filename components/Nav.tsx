@@ -123,6 +123,7 @@ export function Nav({
   }, [moreOpen]);
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-paper border-b border-[var(--rule)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-paper focus:px-3 focus:py-2 t-label">
         {c.nav.skipToContent}
@@ -252,5 +253,14 @@ export function Nav({
         </div>
       ) : null}
     </header>
+    <nav aria-label="Ideas studio" className="border-b border-[var(--rule)] bg-paper">
+      <div className="container-book container-wide flex items-center justify-between gap-4 py-2">
+        <span className="t-mono">{locale === "fr" ? "Accès privé" : locale === "de" ? "Privater Zugang" : "Private access"}</span>
+        <Link href="/ideas" prefetch={false} className="btn btn-solid gap-3">
+          Ideas studio <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </nav>
+    </>
   );
 }
