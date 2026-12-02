@@ -596,3 +596,15 @@ The first record in `content/events.ts`: the launch evening, Thursday 3 December
 - The same day the paperback list price line was taken off the page ("take out the book price"): `listPrice` is null in `site.config.ts`; "Each store sets its own price and delivery, so they vary by country." stays.
 - 28 October 2026: "coffee" became "drinks" in the description and the list, at Ivana's request ("also drinks... skip coffee").
 - 28 October 2026, approved by Ivana word for word ("I like this … the full version"): the format "A reading and a dialogue", the second paragraph naming the journalist Jessika Maria Rauch, and the "In dialogue" section. Her line rests on her public bylines: elle.lu author page (culture, travel and people, 2024 to 2026, including the 2025 interview with Grand Duchess Maria Teresa, co-written) and the Luxemburger Wort (2019, PressReader). Spelling "Maria" as on her byline and in Ivana's message. "In dialogue with Jessika Maria Rauch" appears under the title on the front page, on /events and on the event page. Ivana's pasted version still said "coffee"; her earlier instruction ("skip coffee") was kept, so the text says "drinks".
+
+## Private ideas studio, 2 December 2026
+
+The author requested a password-protected working collection of the six project
+concepts discussed in her Codex chat on 1 December, with illustrated cards and
+interactive mind maps. These are private working proposals, not claims about the
+published book or approved public offers. The author explicitly requested cards
+for this area, superseding the public site's no-cards convention within `/ideas`.
+The public additions "Ideas studio" and "Private access" are interface labels.
+The private working content is encrypted in `content/ideas.enc.json` because this
+repository is public. Its key and password hash belong only in server environment
+variables. No plaintext concepts or credentials belong in the repository.
