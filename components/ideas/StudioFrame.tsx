@@ -6,7 +6,7 @@ export function StudioFrame({ children, signedIn = true }: { children: React.Rea
     <a className="studio-skip" href="#studio-main">Skip to content</a>
     <header className="studio-header">
       <div className="studio-container studio-header-inner">
-        <Link href={signedIn ? "/ideas" : "/en"} className="studio-brand" aria-label={signedIn ? "Ideas studio home" : "State. Not Situation. home"}>
+        <Link href={signedIn ? "/ideas" : "/en"} className="studio-brand" aria-label={signedIn ? "Psychology Studio home" : "State. Not Situation. home"}>
           <PulseMark className="studio-pulse" /><span>State. Not Situation.</span>
         </Link>
         <nav className="studio-header-actions" aria-label="Studio navigation">
@@ -16,6 +16,6 @@ export function StudioFrame({ children, signedIn = true }: { children: React.Rea
       </div>
     </header>
     <main id="studio-main" className="studio-container">{children}</main>
-    <footer className="studio-footer studio-container"><PulseMark className="studio-pulse" /><p>Ivana Budišin <span aria-hidden="true">·</span> Ideas studio</p><span className="studio-private-label">A private working collection</span></footer>
+    <footer className="studio-footer studio-container"><PulseMark className="studio-pulse" /><p>Ivana Budišin <span aria-hidden="true">·</span> Psychology Studio</p><span className="studio-private-label">A private working collection</span></footer>
   </>;
 }
