@@ -23,10 +23,11 @@ export function Footer({ locale }: { locale: Locale }) {
     ...(ed.audioUrl ? [{ href: `${base}#listen`, label: c.nav.listen }] : []),
     { href: `${base}#author`, label: c.nav.author },
     ...(siteConfig.press.enabled ? [{ href: `${base}/press`, label: c.footer.pressLink }] : []),
+    ...(locale === "en" ? [{ href: "/ideas", label: "Ideas studio ↗" }] : []),
   ];
   // The commercial extension: a second row under the first, in English only
   // and only where it is switched on. The first row does not change.
-  const more = extensionOn(locale) ? extensionLinks(locale) : [];
+  const more = extensionOn(locale) ? extensionLinks(locale).filter(link => link.href !== "/ideas") : [];
 
   return (
     <footer className="mt-auto">
