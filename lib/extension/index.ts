@@ -94,7 +94,7 @@ export function extensionLinks(locale: Locale): ExtensionLink[] {
     ...(inviteLink(locale) ? [{ ...inviteLink(locale)!, word: x.nav.invite, hint: "" }] : []),
     { href: `${base}/research`, label: x.nav.research, word: x.nav.research, hint: x.ways.research },
     { href: `${base}/app`, label: appCopy().menuLabel, word: x.ways.app, hint: appCopy().statusLabel },
-    { href: "/ideas", label: "Ideas studio", word: "Ideas studio", hint: "Private access" },
+    { href: "/ideas", label: "Psychology Studio", word: "Psychology Studio", hint: "Private access" },
   ];
 }
 
