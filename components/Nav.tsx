@@ -127,8 +127,8 @@ export function Nav({
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-paper focus:px-3 focus:py-2 t-label">
         {c.nav.skipToContent}
       </a>
-      <div className="container-book container-wide flex items-center justify-between gap-4 h-14">
-        <div className="flex items-center gap-5 shrink-0">
+      <div className="container-book container-wide flex items-center justify-between gap-2 min-[420px]:gap-4 h-14">
+        <div className="flex items-center gap-3 min-[420px]:gap-5 shrink-0">
           <button
             ref={button}
             type="button"
@@ -165,7 +165,7 @@ export function Nav({
           ) : null}
         </nav>
 
-        <div className="flex items-center gap-4 md:gap-5">
+        <div className="flex items-center gap-2 min-[420px]:gap-4 md:gap-5">
           {buy ? (
             <Link href={buy.href} className="btn btn-solid btn-bar">{buy.label}</Link>
           ) : null}
