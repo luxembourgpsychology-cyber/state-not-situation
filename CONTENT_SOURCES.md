@@ -608,3 +608,7 @@ The public additions "Ideas studio" and "Private access" are interface labels.
 The private working content is encrypted in `content/ideas.enc.json` because this
 repository is public. Its key and password hash belong only in server environment
 variables. No plaintext concepts or credentials belong in the repository.
+
+Later on 2 December, the author selected the professional interface name
+"Psychology Studio", with the subtitle "Workshop development." These are labels
+for the private workspace, not claims about the book.
