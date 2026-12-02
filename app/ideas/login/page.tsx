@@ -17,9 +17,9 @@ export default async function StudioLogin({ searchParams }: { searchParams: Prom
   return <StudioFrame signedIn={false}>
     <div className="studio-login">
       <section className="studio-login-copy">
-        <p className="studio-eyebrow">Ivana’s ideas studio</p>
-        <h1 className="t-display">A little room for<br />what comes <em>next.</em></h1>
-        <p className="t-lead">Ideas to open, turn around and build together.</p>
+        <p className="studio-eyebrow">Psychology Studio</p>
+        <h1 className="t-display">A private space<br />to develop <em>ideas.</em></h1>
+        <p className="t-lead">Workshop development.</p>
         <p className="studio-login-intro">This is a private working collection. Enter the shared password to come in.</p>
         <PasswordForm next={next} error={query.error ? messages[query.error] : undefined} />
       </section>
