@@ -8,9 +8,9 @@ export default async function IdeasPage() {
   const summaries = ideas.map(({ slug, number, title, shortTitle, format, category, promise }) => ({ slug, number, title, shortTitle, format, category, promise }));
   return <StudioFrame>
     <section className="studio-intro">
-      <div><p className="studio-eyebrow">Private working collection <span>06 concepts</span></p>
-        <h1 className="t-display">What could we<br />build <em>next?</em></h1>
-        <p className="t-lead">Six ideas. Each with a life of its own.</p>
+      <div><p className="studio-eyebrow">Private workshop development <span>06 concepts</span></p>
+        <h1 className="t-display">Psychology<br /><em>Studio.</em></h1>
+        <p className="t-lead">Workshop development.</p>
         <p className="studio-intro-description">Open a card to see the thinking behind it. Follow the branches, imagine the experience, and find a small place to begin.</p>
       </div>
       <div className="studio-intro-art" aria-hidden="true"><StudioDrawing kind="constellation" /><span className="studio-caption">From a thought to something people can try.</span></div>
