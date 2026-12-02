@@ -253,11 +253,11 @@ export function Nav({
         </div>
       ) : null}
     </header>
-    <nav aria-label="Ideas studio" className="border-b border-[var(--rule)] bg-paper">
-      <div className="container-book container-wide flex items-center justify-between gap-4 py-2">
+    <nav aria-label="Psychology Studio" className="border-b border-[var(--rule)] bg-paper">
+      <div className="container-book container-wide flex flex-col items-start justify-between gap-2 py-3 sm:flex-row sm:items-center sm:gap-4 sm:py-2">
         <span className="t-mono">{locale === "fr" ? "Accès privé" : locale === "de" ? "Privater Zugang" : "Private access"}</span>
         <Link href="/ideas" prefetch={false} className="btn btn-solid gap-3">
-          Ideas studio <span aria-hidden="true">→</span>
+          Psychology Studio <span aria-hidden="true">→</span>
         </Link>
       </div>
     </nav>
