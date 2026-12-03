@@ -20,6 +20,28 @@ export type EditionExperiment = ExperimentBase & {
     unresolved: string;
     question: string;
   };
+  evidence: {
+    label: string;
+    instruction: string;
+    open: string;
+    close: string;
+    sourceLabel: string;
+    claimLabel: string;
+    recordLabel: string;
+    findingLabel: string;
+    correctionLabel: string;
+    unread: string;
+    records: {
+      id: string;
+      label: string;
+      source: string;
+      claim: string;
+      record: string;
+      finding: string;
+      correction: string;
+      question: string;
+    }[];
+  };
 };
 
 export type AdviceResponse = {
@@ -51,6 +73,18 @@ export type ReviewExperiment = ExperimentBase & {
   responses: [AdviceResponse, AdviceResponse];
   lenses: ReviewLens[];
   evidenceLabel: string;
+  reviewTask: {
+    instruction: string;
+    selectedLabel: string;
+    emptyMark: string;
+    emptyLens: string;
+    reveal: string;
+    comparisonLabel: string;
+    pending: string;
+    decisionQuestion: string;
+    decisionPlaceholder: string;
+    emptyDecision: string;
+  };
 };
 
 export type StakesCost = "energy" | "promise" | "recovery";
@@ -61,6 +95,14 @@ export type StakesAction = {
   benefit: number;
   costs: StakesWeights;
   consequence: string;
+  burden: string;
+};
+export type StakesConstraint = {
+  id: string;
+  label: string;
+  description: string;
+  blockedActionIds: string[];
+  initiallyActive: boolean;
 };
 export type StakesDilemma = {
   id: string;
@@ -69,6 +111,8 @@ export type StakesDilemma = {
   description: string;
   initial: StakesWeights;
   actions: [StakesAction, StakesAction, StakesAction];
+  constraints: StakesConstraint[];
+  nextQuestion: string;
 };
 export type StakesExperiment = ExperimentBase & {
   kind: "stakes";
@@ -90,6 +134,16 @@ export type StakesExperiment = ExperimentBase & {
     benefit: string;
     calculation: string;
     result: string;
+    constraints: string;
+    constraintsInstruction: string;
+    conditionApplied: string;
+    conditionNotApplied: string;
+    excluded: string;
+    eligible: string;
+    noFeasible: string;
+    noFeasibleDetail: string;
+    liveChoice: string;
+    burden: string;
   };
   rules: { formula: string; selection: string; tie: string; interpretation: string };
 };
@@ -105,10 +159,12 @@ export function scoreStakesAction(action: StakesAction, weights: StakesWeights):
 }
 
 /** Strict comparison intentionally resolves equal scores by the supplied action order. */
-export function chooseStakesAction(actions: StakesAction[], weights?: StakesWeights): StakesAction {
-  return actions.reduce((best, action) => {
+export function chooseStakesAction(actions: StakesAction[], weights?: StakesWeights, blockedIds: readonly string[] = []): StakesAction | undefined {
+  return actions.reduce<StakesAction | undefined>((best, action) => {
+    if (blockedIds.includes(action.id)) return best;
+    if (!best) return action;
     const candidateScore = weights ? scoreStakesAction(action, weights) : action.benefit;
     const bestScore = weights ? scoreStakesAction(best, weights) : best.benefit;
     return candidateScore > bestScore ? action : best;
-  });
+  }, undefined);
 }
