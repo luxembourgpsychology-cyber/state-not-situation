@@ -612,3 +612,13 @@ variables. No plaintext concepts or credentials belong in the repository.
 Later on 2 December, the author selected the professional interface name
 "Psychology Studio", with the subtitle "Workshop development." These are labels
 for the private workspace, not claims about the book.
+
+On 3 December, the author requested deeper, interactive versions of all six
+private cards, retaining the current visual language and omitting prices.
+New demonstrations, company applications and fictional cases are development
+drafts created for that brief, not passages from the book or customer findings.
+Primary research and official guidance inform the design questions; matched
+sources and limits are delivered only within the protected content. The working
+copy remains outside this public repository and is resealed before deployment.
+No effectiveness claims, human-state measurements or real-model comparisons are
+inferred from the authored demonstrations.
