@@ -1,123 +1,124 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import type {
-  EverydayExperiment,
-  MessageExperiment,
-  PerspectivesExperiment,
-  WalkExperiment,
-} from "@/lib/ideas/experiments-everyday";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ExperimentSnapshot, SceneInteractionProps } from "@/lib/ideas/experiment";
+import type { EverydayExperiment, MessageExperiment, PerspectivesExperiment, WalkExperiment } from "@/lib/ideas/experiments-everyday";
+
+type SceneProps<T> = { experiment: T } & SceneInteractionProps;
+
+function useSnapshot(snapshot: ExperimentSnapshot, onSnapshot: SceneInteractionProps["onSnapshot"]) {
+  const serialized = JSON.stringify(snapshot);
+  useEffect(() => { onSnapshot?.(JSON.parse(serialized) as ExperimentSnapshot); }, [serialized, onSnapshot]);
+}
 
 function Reset({ onClick }: { onClick: () => void }) {
   return <button type="button" className="ex-everyday-reset ex-magnetic" onClick={onClick}><span>Reset <span aria-hidden="true">↺</span></span></button>;
 }
 
-function MessageScene({ experiment: e }: { experiment: MessageExperiment }) {
+function MessageScene({ experiment: e, onSnapshot }: SceneProps<MessageExperiment>) {
   const [enabled, setEnabled] = useState<string[]>([]);
-  const [last, setLast] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [decisionId, setDecisionId] = useState("");
+  const [resetCount, setResetCount] = useState(0);
+  const processChoice = useRef<HTMLInputElement>(null);
   const uid = useId();
-  const count = enabled.length;
-  const status = count === 0 ? e.status.none : count === e.clauses.length ? e.status.all : e.status.some;
-  const insight = e.clauses.find((clause) => clause.id === last && enabled.includes(clause.id))?.explanation ?? e.initialInsight;
+  useEffect(() => { if (checked) processChoice.current?.focus(); }, [checked]);
+  const status = enabled.length === 0 ? e.status.none : enabled.length === e.clauses.length ? e.status.all : e.status.some;
+  const decision = e.process.decisions.find(item => item.id === decisionId);
+  const revision = e.clauses.map(clause => enabled.includes(clause.id) ? clause.after : clause.before);
+  useSnapshot({
+    summary: `${e.labels.revision}: ${enabled.length} / ${e.clauses.length}`,
+    details: [e.subject, e.greeting, ...revision, e.closing,
+      ...e.clauses.filter(clause => enabled.includes(clause.id)).map(clause => `${clause.label}: ${clause.explanation}`),
+      checked ? e.process.obstacle : e.process.unchecked,
+      ...(decision ? [decision.label, decision.result, decision.owner] : [])],
+    nextQuestion: decision?.nextQuestion ?? e.process.question,
+  }, onSnapshot);
 
   function toggle(id: string) {
-    setEnabled((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
-    setLast(id);
+    const clause = e.clauses.find(item => item.id === id)!;
+    const wasEnabled = enabled.includes(id);
+    setEnabled(current => wasEnabled ? current.filter(value => value !== id) : [...current, id]);
+    setAnnouncement(`${clause.label}. ${wasEnabled ? e.labels.restored : e.labels.current}: ${wasEnabled ? clause.before : clause.after}`);
   }
+  function reset() { setEnabled([]); setChecked(false); setDecisionId(""); setResetCount(value => value + 1); setAnnouncement(e.status.none); }
 
   return <div className="ex-everyday ex-message">
-    <div className="ex-everyday-toolbar">
-      <p className="ex-everyday-status" role="status" aria-live="polite">{status}</p>
-      <Reset onClick={() => { setEnabled([]); setLast(null); }} />
-    </div>
-
-    <div className="ex-message-papers">
-      <article className="ex-letter ex-letter-original" aria-label={e.labels.original}>
-        <div className="ex-letter-heading"><span className="ex-everyday-kicker">{e.labels.original}</span><span className="ex-paper-mark" aria-hidden="true">↗</span></div>
-        <p className="ex-letter-subject"><span>{e.labels.subject}</span> {e.subject}</p>
-        <p>{e.greeting}</p>
-        {e.clauses.map((clause, index) => <p className="ex-letter-clause" key={clause.id}><span className="ex-clause-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{clause.before}</p>)}
-        <p className="ex-letter-closing">{e.closing}</p>
-      </article>
-      <article className="ex-letter ex-letter-revision" aria-label={e.labels.revision}>
-        <div className="ex-letter-heading"><span className="ex-everyday-kicker">{e.labels.revision}</span><span className="ex-paper-mark" aria-hidden="true">↗</span></div>
-        <p className="ex-letter-subject"><span>{e.labels.subject}</span> {e.subject}</p>
-        <p>{e.greeting}</p>
-        {e.clauses.map((clause, index) => <p className={`ex-letter-clause ${enabled.includes(clause.id) ? "is-revised" : ""}`} key={clause.id}><span className="ex-clause-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{enabled.includes(clause.id) ? clause.after : clause.before}</p>)}
-        <p className="ex-letter-closing">{e.closing}</p>
-      </article>
-    </div>
-
-    <section className="ex-message-switchboard" aria-labelledby={`${uid}-controls`}>
+    <div className="ex-everyday-toolbar"><p className="ex-everyday-status">{status}</p><Reset onClick={reset} /></div>
+    <section className="ex-message-editor" aria-labelledby={`${uid}-controls`}>
       <div className="ex-everyday-section-head"><h3 id={`${uid}-controls`}>{e.labels.controls}</h3><span className="ex-everyday-kicker">{e.labels.diagram}</span></div>
-      <div className="ex-message-levers">
-        {e.clauses.map((clause, index) => {
-          const active = enabled.includes(clause.id);
-          return <div className={`ex-message-lever ${active ? "is-on" : ""}`} key={clause.id}>
-            <div className="ex-signal-track" aria-hidden="true"><span>{String(index + 1).padStart(2, "0")}</span><svg viewBox="0 0 280 56" fill="none"><path className="ex-signal-base" d="M8 28 H80 C110 28 110 12 140 12 S170 28 200 28 H272"/><path className="ex-signal-flow" d="M8 28 H80 C110 28 110 12 140 12 S170 28 200 28 H272"/><circle cx="8" cy="28" r="4"/><circle cx="272" cy="28" r="4"/></svg></div>
-            <button type="button" role="switch" aria-checked={active} aria-describedby={`${uid}-${clause.id}`} className="ex-lever-button ex-magnetic" onClick={() => toggle(clause.id)}>
-              <span className="ex-lever-content"><span>{clause.label}</span><span className="ex-switch" aria-hidden="true"><span /></span></span>
-            </button>
-            <p className="ex-lever-question" id={`${uid}-${clause.id}`}>{clause.question}</p>
-            <p className="ex-signal-label">{active ? clause.signalAfter : clause.signalBefore}</p>
-          </div>;
-        })}
-      </div>
+      {e.clauses.map((clause, index) => {
+        const active = enabled.includes(clause.id);
+        const clauseId = `${uid}-${clause.id}`;
+        return <article className={`ex-clause-editor ${active ? "is-on" : ""}`} key={clause.id}>
+          <div className="ex-clause-editor-heading"><span className="ex-clause-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h4>{clause.label}</h4><p id={`${clauseId}-question`}>{clause.question}</p></div>
+            <button type="button" role="switch" aria-label={clause.label} aria-checked={active} aria-describedby={`${clauseId}-question`} aria-controls={`${clauseId}-result`} className="ex-lever-button ex-magnetic" onClick={() => toggle(clause.id)}><span className="ex-lever-content"><span className="ex-switch" aria-hidden="true"><span /></span></span></button>
+          </div>
+          <div className="ex-clause-comparison"><div><span className="ex-everyday-kicker">{e.labels.original}</span><p>{clause.before}</p></div><div className={active ? "is-revised" : ""} id={`${clauseId}-result`}><span className="ex-everyday-kicker">{e.labels.current}</span><p>{active ? clause.after : clause.before}</p></div></div>
+          <p className="ex-clause-rationale">{active ? clause.explanation : clause.signalBefore}</p>
+        </article>;
+      })}
     </section>
-
-    <div className="ex-everyday-findings">
-      <section className="ex-everyday-insight"><h3>{e.labels.insight}</h3><p>{insight}</p></section>
-      <section className="ex-everyday-facts"><h3>{e.labels.constants}</h3><ul>{e.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul></section>
-    </div>
+    <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+    <details className="ex-full-message" key={resetCount}><summary>{e.labels.fullMessage}</summary><article className="ex-letter ex-letter-revision"><p className="ex-letter-subject"><span>{e.labels.subject}</span> {e.subject}</p><p>{e.greeting}</p>{revision.map((text, index) => <p className="ex-letter-clause" key={e.clauses[index].id}>{text}</p>)}<p className="ex-letter-closing">{e.closing}</p></article></details>
+    <section className="ex-decision-board" aria-labelledby={`${uid}-process`}>
+      <div className="ex-everyday-section-head"><h3 id={`${uid}-process`}>{e.process.title}</h3>{!checked && <button type="button" className="ex-context-next ex-magnetic" aria-expanded={checked} aria-controls={`${uid}-obstacle`} onClick={() => setChecked(true)}><span>{e.process.check} <span aria-hidden="true">→</span></span></button>}</div>
+      <div id={`${uid}-obstacle`}>{!checked ? <p>{e.process.unchecked}</p> : <><p className="ex-unresolved-constraint">{e.process.obstacle}</p><fieldset className="ex-decision-options"><legend>{e.process.question}</legend>{e.process.decisions.map((item, index) => <label key={item.id} className={decisionId === item.id ? "is-selected" : ""}><input ref={index === 0 ? processChoice : undefined} type="radio" name={`${uid}-decision`} value={item.id} checked={decisionId === item.id} onChange={() => setDecisionId(item.id)} /><span>{item.label}</span></label>)}</fieldset>{decision && <div className="ex-decision-result" role="status"><p>{decision.result}</p><p className="ex-decision-owner">{decision.owner}</p></div>}</>}</div>
+    </section>
+    <section className="ex-everyday-facts ex-message-facts"><h3>{e.labels.constants}</h3><ul>{e.facts.map(fact => <li key={fact}>{fact}</li>)}</ul></section>
   </div>;
 }
 
-function PerspectivesScene({ experiment: e }: { experiment: PerspectivesExperiment }) {
-  const [stageIndex, setStageIndex] = useState(0);
-  const [readings, setReadings] = useState<Record<string, string>>({});
+function PerspectivesScene({ experiment: e, onSnapshot }: SceneProps<PerspectivesExperiment>) {
+  const [personIndex, setPersonIndex] = useState(0);
+  const [draft, setDraft] = useState("");
+  const [initial, setInitial] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [actionId, setActionId] = useState("");
+  const revealButton = useRef<HTMLButtonElement>(null);
+  const currentChoices = useRef<HTMLFieldSetElement>(null);
   const uid = useId();
-  const stage = e.stages[stageIndex];
+  const person = e.people[personIndex];
+  const other = e.people[personIndex === 0 ? 1 : 0];
+  const firstReading = person.interpretations.find(item => item.id === initial);
+  const draftReading = person.interpretations.find(item => item.id === draft);
+  const currentReading = person.interpretations.find(item => item.id === current);
+  const action = e.decisionBoard.actions.find(item => item.id === actionId);
+  const stage = e.stages[revealed ? e.stages.length - 1 : 0];
+  useEffect(() => { if (initial && !revealed) revealButton.current?.focus(); }, [initial, revealed]);
+  useEffect(() => { if (revealed) currentChoices.current?.focus(); }, [revealed]);
+  useSnapshot({
+    summary: `${person.name} · ${revealed ? e.labels.revised : e.labels.initial}`,
+    details: [person.received, person.knows,
+      `${initial ? e.labels.initial : e.labels.draft}: ${firstReading?.label ?? draftReading?.label ?? e.labels.pending}`,
+      ...(revealed ? [other.knows, ...stage.sharedFacts, `${e.labels.revised}: ${currentReading?.label ?? e.labels.pending}`, e.labels.noVerdict, e.decisionBoard.constraint] : []),
+      ...(action ? [action.label, action.status, action.result, `${e.labels.authority}: ${action.authority}`] : [])],
+    nextQuestion: action?.nextQuestion ?? (revealed ? e.decisionBoard.question : e.labels.interpretation),
+  }, onSnapshot);
 
-  return <div className={`ex-everyday ex-perspectives ex-context-stage-${stageIndex}`}>
-    <div className="ex-everyday-toolbar"><p className="ex-everyday-status" role="status" aria-live="polite">{stage.status}</p><Reset onClick={() => { setStageIndex(0); setReadings({}); }} /></div>
+  function restart(index = 0) { setPersonIndex(index); setDraft(""); setInitial(null); setRevealed(false); setCurrent(""); setActionId(""); }
+  function readings(value: string, change: (id: string) => void, group: string) {
+    return person.interpretations.map(item => <label className={value === item.id ? "is-selected" : ""} key={item.id}><input type="radio" name={`${uid}-${group}`} value={item.id} checked={value === item.id} onChange={() => change(item.id)} /><span>{item.label}</span></label>);
+  }
 
-    <div className="ex-context-diagram" role="img" aria-label={`${e.labels.bridge}: ${stage.bridgeLabel}`}>
-      <div className="ex-context-person-label"><span className="ex-everyday-kicker">{e.people[0].name}</span><span>{e.people[0].role}</span></div>
-      <svg viewBox="0 0 800 200" fill="none" aria-hidden="true">
-        <circle className="ex-context-orbit" cx="100" cy="95" r="68"/><circle className="ex-context-orbit" cx="700" cy="95" r="68"/>
-        <circle className="ex-context-head" cx="100" cy="72" r="17"/><path className="ex-context-body" d="M64 133 C66 92 134 92 136 133 M81 85 L76 110 M119 85 L124 110"/>
-        <circle className="ex-context-head" cx="700" cy="72" r="17"/><path className="ex-context-body" d="M664 133 C666 92 734 92 736 133 M681 85 L676 110 M719 85 L724 110"/>
-        <path className="ex-bridge-ghost" d="M168 95 C245 95 270 40 400 40 S555 95 632 95"/>
-        <path className="ex-bridge-half ex-bridge-left" d="M168 95 C245 95 270 40 400 40"/>
-        <path className="ex-bridge-half ex-bridge-right" d="M400 40 C530 40 555 95 632 95"/>
-        <path className="ex-context-ground" d="M168 125 H632" strokeDasharray="2 9"/>
-        <circle className="ex-bridge-joint" cx="400" cy="40" r="7"/>
-        <path className="ex-context-pulse" d="M339 122 H375 L386 100 L399 147 L412 109 L424 122 H461"/>
-      </svg>
-      <div className="ex-context-person-label"><span className="ex-everyday-kicker">{e.people[1].name}</span><span>{e.people[1].role}</span></div>
-      <p className="ex-bridge-caption">{stage.bridgeLabel}</p>
-    </div>
-
-    <div className="ex-perspective-people">
-      {e.people.map((person, index) => {
-        const selected = person.interpretations.find((reading) => reading.id === readings[person.id]);
-        return <article className="ex-person-card" key={person.id}>
-          <div className="ex-person-heading"><span className="ex-person-monogram" aria-hidden="true">{person.name.charAt(0)}</span><div><h3>{person.name}</h3><p>{person.role}</p></div></div>
-          <p className="ex-everyday-kicker">{e.labels.received}</p><blockquote>{person.received}</blockquote>
-          <p className="ex-everyday-kicker">{e.labels.knows}</p><p className="ex-person-fact">{person.knows}</p>
-          <fieldset className="ex-interpretations"><legend>{e.labels.interpretation}</legend>{person.interpretations.map((reading) => <label className={readings[person.id] === reading.id ? "is-selected" : ""} key={reading.id}><input type="radio" name={`${uid}-${person.id}`} value={reading.id} checked={readings[person.id] === reading.id} onChange={() => setReadings((current) => ({ ...current, [person.id]: reading.id }))}/><span>{reading.label}</span></label>)}</fieldset>
-          {selected && <p className="ex-reading-detail"><span className="ex-everyday-kicker">{e.labels.selection}</span>{selected.detail}</p>}
-          <p className={`ex-person-reveal ${stageIndex > 0 ? "is-revealed" : ""}`}>{index === 0 ? stage.left : stage.right}</p>
-        </article>;
-      })}
-    </div>
-
-    <section className="ex-context-console" aria-labelledby={`${uid}-context`}>
-      <div className="ex-everyday-section-head"><h3 id={`${uid}-context`}>{e.labels.context}</h3><span className="ex-everyday-kicker">{stage.label}</span></div>
-      <div className="ex-context-range"><input aria-label={e.labels.context} aria-valuetext={stage.label} type="range" min="0" max={e.stages.length - 1} step="1" value={stageIndex} onChange={(event) => setStageIndex(Number(event.target.value))}/><button type="button" className="ex-context-next ex-magnetic" onClick={() => setStageIndex((value) => Math.min(value + 1, e.stages.length - 1))} disabled={stageIndex === e.stages.length - 1}><span>{e.labels.next} <span aria-hidden="true">→</span></span></button></div>
-      <div className="ex-context-ticks" aria-hidden="true">{e.stages.map((item, index) => <span className={index === stageIndex ? "is-current" : ""} key={item.id}>{item.label}</span>)}</div>
-      <div className="ex-everyday-findings"><section className="ex-everyday-facts"><h3>{e.labels.shared}</h3><ul>{stage.sharedFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul></section><section className="ex-everyday-insight"><h3>{e.labels.remains}</h3><p>{stage.remains}</p></section></div>
+  return <div className={`ex-everyday ex-perspectives ex-context-stage-${revealed ? 2 : 0}`}>
+    <div className="ex-everyday-toolbar"><p className="ex-everyday-status" role="status">{stage.status}</p><Reset onClick={() => restart()} /></div>
+    <section className="ex-role-briefing" aria-labelledby={`${uid}-role`}>
+      <h3 id={`${uid}-role`}>{e.labels.chooseRole}</h3><div className="ex-role-buttons" role="group" aria-labelledby={`${uid}-role`}>{e.people.map((item, index) => <button type="button" className="ex-context-next ex-magnetic" key={item.id} aria-pressed={personIndex === index} onClick={() => restart(index)}><span>{item.name}<small>{item.role}</small></span></button>)}</div>
+      <article className="ex-person-card"><div className="ex-person-heading"><span className="ex-person-monogram" aria-hidden="true">{person.name.charAt(0)}</span><div><h3>{person.name}</h3><p>{person.role}</p></div></div><p className="ex-everyday-kicker">{e.labels.received}</p><blockquote>{person.received}</blockquote><p className="ex-everyday-kicker">{e.labels.knows}</p><p className="ex-person-fact">{person.knows}</p></article>
+      {!initial ? <div className="ex-reading-commit"><fieldset className="ex-interpretations"><legend>{e.labels.interpretation}</legend>{readings(draft, setDraft, "initial")}</fieldset><button type="button" className="ex-context-next ex-magnetic" disabled={!draft} onClick={() => { setInitial(draft); setCurrent(draft); }}><span>{e.labels.commit} <span aria-hidden="true">→</span></span></button></div> : <p className="ex-reading-checkpoint"><span className="ex-everyday-kicker">{e.labels.initial}</span>{firstReading?.label}</p>}
+      {initial && !revealed && <button type="button" ref={revealButton} className="ex-context-next ex-reveal-button ex-magnetic" aria-expanded={revealed} aria-controls={`${uid}-reveal`} onClick={() => setRevealed(true)}><span>{e.labels.reveal} <span aria-hidden="true">→</span></span></button>}
     </section>
+    <div id={`${uid}-reveal`} className="ex-context-reveal">{revealed && <>
+      <section className="ex-missing-briefing"><span className="ex-everyday-kicker">{e.labels.context} · {other.name}</span><p>{other.knows}</p></section>
+      <fieldset className="ex-interpretations ex-revised-readings" ref={currentChoices} tabIndex={-1}><legend>{e.labels.revised}</legend>{readings(current, setCurrent, "current")}</fieldset>
+      <div className="ex-reading-comparison"><p><span className="ex-everyday-kicker">{e.labels.initial}</span>{firstReading?.label}</p><p><span className="ex-everyday-kicker">{e.labels.revised}</span>{currentReading?.label}</p></div>
+      <p className="ex-reading-detail">{currentReading?.detail}</p><p className="ex-reading-verdict">{e.labels.noVerdict}</p>
+      <section className="ex-decision-board" aria-labelledby={`${uid}-action`}><h3 id={`${uid}-action`}>{e.decisionBoard.title}</h3><p className="ex-unresolved-constraint">{e.decisionBoard.constraint}</p><fieldset className="ex-decision-options"><legend>{e.decisionBoard.question}</legend>{e.decisionBoard.actions.map(item => <label key={item.id} className={actionId === item.id ? "is-selected" : ""}><input type="radio" name={`${uid}-action`} value={item.id} checked={actionId === item.id} onChange={() => setActionId(item.id)} /><span>{item.label}</span></label>)}</fieldset>{action && <div className="ex-decision-result" role="status"><strong>{action.status}</strong><p>{action.result}</p><p className="ex-decision-owner">{e.labels.authority}: {action.authority}</p><p>{action.nextQuestion}</p></div>}</section>
+      <section className="ex-everyday-facts ex-context-shared"><h3>{e.labels.shared}</h3><ul>{stage.sharedFacts.map(fact => <li key={fact}>{fact}</li>)}</ul></section>
+    </>}</div>
   </div>;
 }
 
@@ -148,49 +149,41 @@ function WalkDrawing({ experiment: e, index }: { experiment: WalkExperiment; ind
   </div>;
 }
 
-function WalkScene({ experiment: e }: { experiment: WalkExperiment }) {
+function WalkScene({ experiment: e, onSnapshot }: SceneProps<WalkExperiment>) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [replyIndex, setReplyIndex] = useState(0);
+  const [question, setQuestion] = useState("");
   const perspective = e.perspectives[index];
+  const reply = e.replies[replyIndex];
   const uid = useId();
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      if (index >= e.perspectives.length - 1) setPlaying(false);
-      else setIndex((value) => value + 1);
-    }, 8500);
-    return () => window.clearTimeout(timer);
-  }, [playing, index, e.perspectives.length]);
-
-  function togglePlay() {
-    if (playing) setPlaying(false);
-    else {
-      if (index === e.perspectives.length - 1) setIndex(0);
-      setPlaying(true);
-    }
-  }
+  useSnapshot({
+    summary: `${perspective.label} · ${reply.label}`,
+    details: [e.sharedMessage, e.sharedPurpose, perspective.context, ...perspective.transcript,
+      `${e.labels.information}: ${reply.message ?? reply.label}`,
+      ...reply.observed.map(item => `${e.labels.evidence}: ${item}`),
+      ...reply.supports.map(item => `${e.labels.supports}: ${item}`),
+      ...reply.unknown.map(item => `${e.labels.unknown}: ${item}`)],
+    nextQuestion: question.trim() || reply.nextQuestion,
+  }, onSnapshot);
+  function reset() { setIndex(0); setReplyIndex(0); setQuestion(""); }
 
   return <div className="ex-everyday ex-walk">
-    <div className="ex-everyday-toolbar"><p className="ex-everyday-status" role="status" aria-live="polite">{perspective.status}</p><Reset onClick={() => { setIndex(0); setPlaying(false); }} /></div>
-    <div className="ex-walk-place"><span className="ex-everyday-kicker">{e.labels.location}</span><p>{e.location}</p><span className="ex-walk-coordinate" aria-hidden="true">+ ───── +</span></div>
-    <WalkDrawing experiment={e} index={index} />
-    <div className="ex-walk-console">
-      <div className="ex-everyday-section-head"><h3 id={`${uid}-perspectives`}>{e.labels.perspective}</h3><button type="button" className="ex-walk-play ex-magnetic" onClick={togglePlay} aria-pressed={playing}><span><span aria-hidden="true">{playing ? "Ⅱ" : "▷"}</span> {playing ? e.labels.pause : e.labels.play}</span></button></div>
-      <div className="ex-walk-perspective-buttons" role="group" aria-labelledby={`${uid}-perspectives`}>{e.perspectives.map((item, itemIndex) => <button type="button" className={`ex-walk-perspective ex-magnetic ${index === itemIndex ? "is-selected" : ""}`} aria-pressed={index === itemIndex} onClick={() => { setIndex(itemIndex); setPlaying(false); }} key={item.id}><span><span className="ex-walk-option-number" aria-hidden="true">{String(itemIndex + 1).padStart(2, "0")}</span><span>{item.label}<small>{item.name}</small></span><span className="ex-walk-option-dot" aria-hidden="true"/></span></button>)}</div>
-      <p className="ex-walk-silent-note">{e.labels.silent}</p>
-    </div>
-    <div className="ex-walk-story">
-      <section className="ex-walk-transcript" aria-labelledby={`${uid}-transcript`}><p className="ex-everyday-kicker">{e.labels.transcript}</p><h3 id={`${uid}-transcript`}>{perspective.name}</h3><p className="ex-walk-context">{perspective.context}</p><div className="ex-walk-transcript-text">{perspective.transcript.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><div className="ex-walk-reflection"><span className="ex-everyday-kicker">{e.labels.reflection}</span><p>{perspective.reflection}</p></div></section>
-      <section className="ex-everyday-facts"><h3>{e.labels.constants}</h3><p className="ex-walk-shared-event">{e.sharedEvent}</p><ul>{e.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul></section>
-    </div>
+    <div className="ex-everyday-toolbar"><p className="ex-everyday-status" role="status">{perspective.status}</p><Reset onClick={reset} /></div>
+    <div className="ex-walk-fixed-task"><p className="ex-everyday-kicker">{e.labels.message}</p><blockquote>{e.sharedMessage}</blockquote><p><span className="ex-everyday-kicker">{e.labels.purpose}</span>{e.sharedPurpose}</p></div>
+    <div className="ex-walk-console"><div className="ex-everyday-section-head"><h3 id={`${uid}-perspectives`}>{e.labels.perspective}</h3><button type="button" className="ex-walk-play ex-magnetic" aria-controls={`${uid}-story`} onClick={() => setIndex(value => (value + 1) % e.perspectives.length)}><span>{e.labels.next} <span aria-hidden="true">→</span></span></button></div><div className="ex-walk-perspective-buttons" role="group" aria-labelledby={`${uid}-perspectives`}>{e.perspectives.map((item, itemIndex) => <button type="button" className={`ex-walk-perspective ex-magnetic ${index === itemIndex ? "is-selected" : ""}`} aria-pressed={index === itemIndex} aria-controls={`${uid}-story`} onClick={() => setIndex(itemIndex)} key={item.id}><span><span className="ex-walk-option-number" aria-hidden="true">{String(itemIndex + 1).padStart(2, "0")}</span><span>{item.label}<small>{item.name}</small></span><span className="ex-walk-option-dot" aria-hidden="true" /></span></button>)}</div><p className="ex-walk-silent-note">{e.labels.silent}</p></div>
+    <div className="ex-walk-active" id={`${uid}-story`}><WalkDrawing experiment={e} index={index} /><section className="ex-walk-transcript" aria-labelledby={`${uid}-transcript`}><p className="ex-everyday-kicker">{e.labels.transcript}</p><h3 id={`${uid}-transcript`}>{perspective.name}</h3><p className="ex-walk-context">{perspective.context}</p><div className="ex-walk-transcript-text">{perspective.transcript.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div><div className="ex-walk-reflection"><span className="ex-everyday-kicker">{e.labels.reflection}</span><p>{perspective.reflection}</p></div></section></div>
+    <section className="ex-walk-evidence" aria-labelledby={`${uid}-information`}><h3 id={`${uid}-information`}>{e.labels.information}</h3><div className="ex-reply-buttons" role="group" aria-labelledby={`${uid}-information`}>{e.replies.map((item, itemIndex) => <button type="button" className="ex-context-next ex-magnetic" aria-pressed={replyIndex === itemIndex} aria-controls={`${uid}-evidence`} key={item.id} onClick={() => { setReplyIndex(itemIndex); setQuestion(""); }}><span>{item.label}</span></button>)}</div>
+      <div id={`${uid}-evidence`} className="ex-evidence-result"><p className="ex-evidence-message" role="status">{reply.message ?? e.sharedEvent}</p><div className="ex-evidence-columns">{([{ label: e.labels.evidence, items: reply.observed }, { label: e.labels.supports, items: reply.supports }, { label: e.labels.unknown, items: reply.unknown }]).map(group => <section key={group.label}><h4>{group.label}</h4><ul>{group.items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div></div>
+      <label className="ex-next-question" htmlFor={`${uid}-question`}>{e.labels.yourQuestion}<textarea id={`${uid}-question`} value={question} maxLength={240} placeholder={reply.nextQuestion} onChange={event => setQuestion(event.target.value)} /></label>
+    </section>
   </div>;
 }
 
-export function EverydayScene({ experiment }: { experiment: EverydayExperiment }) {
+export function EverydayScene({ experiment, onSnapshot, motionEnabled }: SceneProps<EverydayExperiment>) {
+  const interaction = { onSnapshot, motionEnabled };
   switch (experiment.kind) {
-    case "message": return <MessageScene key={experiment.title} experiment={experiment} />;
-    case "perspectives": return <PerspectivesScene key={experiment.title} experiment={experiment} />;
-    case "walk": return <WalkScene key={experiment.title} experiment={experiment} />;
+    case "message": return <MessageScene key={experiment.title} experiment={experiment} {...interaction} />;
+    case "perspectives": return <PerspectivesScene key={experiment.title} experiment={experiment} {...interaction} />;
+    case "walk": return <WalkScene key={experiment.title} experiment={experiment} {...interaction} />;
   }
 }

@@ -622,3 +622,12 @@ sources and limits are delivered only within the protected content. The working
 copy remains outside this public repository and is resealed before deployment.
 No effectiveness claims, human-state measurements or real-model comparisons are
 inferred from the authored demonstrations.
+
+Later on 3 December, the author requested competing critique and a substantive
+revision, including an additional concept where warranted. Independent buyer,
+research and interaction reviews informed the revised mechanisms and commission
+outlines. The seventh authored prototype examines responsibility and approval in
+a handover while holding the available information fixed. The rule-design card
+now leads with a literal title about targets and omissions. These remain working
+proposals, not tested organisational outcomes. The printable edition proof,
+case additions and role-specific inquiry copy remain within encrypted content.

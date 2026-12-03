@@ -10,6 +10,9 @@ export type MessageExperiment = ExperimentBase & {
     constants: string;
     subject: string;
     insight: string;
+    current: string;
+    fullMessage: string;
+    restored: string;
   };
   subject: string;
   greeting: string;
@@ -27,6 +30,14 @@ export type MessageExperiment = ExperimentBase & {
   facts: string[];
   initialInsight: string;
   status: { none: string; some: string; all: string };
+  process: {
+    title: string;
+    check: string;
+    unchecked: string;
+    obstacle: string;
+    question: string;
+    decisions: { id: string; label: string; owner: string; result: string; nextQuestion: string }[];
+  };
 };
 
 export type PerspectivesExperiment = ExperimentBase & {
@@ -41,6 +52,15 @@ export type PerspectivesExperiment = ExperimentBase & {
     bridge: string;
     next: string;
     selection: string;
+    chooseRole: string;
+    commit: string;
+    reveal: string;
+    initial: string;
+    draft: string;
+    revised: string;
+    noVerdict: string;
+    pending: string;
+    authority: string;
   };
   people: {
     id: string;
@@ -60,6 +80,12 @@ export type PerspectivesExperiment = ExperimentBase & {
     remains: string;
     status: string;
   }[];
+  decisionBoard: {
+    title: string;
+    constraint: string;
+    question: string;
+    actions: { id: string; label: string; status: string; result: string; authority: string; nextQuestion: string }[];
+  };
 };
 
 export type WalkExperiment = ExperimentBase & {
@@ -75,9 +101,19 @@ export type WalkExperiment = ExperimentBase & {
     play: string;
     pause: string;
     silent: string;
+    next: string;
+    message: string;
+    purpose: string;
+    information: string;
+    evidence: string;
+    supports: string;
+    unknown: string;
+    yourQuestion: string;
   };
   location: string;
   sharedEvent: string;
+  sharedMessage: string;
+  sharedPurpose: string;
   facts: string[];
   landmarks: { phone: string; clock: string; door: string };
   perspectives: {
@@ -90,6 +126,15 @@ export type WalkExperiment = ExperimentBase & {
     transcript: string[];
     reflection: string;
     status: string;
+  }[];
+  replies: {
+    id: string;
+    label: string;
+    message: string | null;
+    observed: string[];
+    supports: string[];
+    unknown: string[];
+    nextQuestion: string;
   }[];
 };
 

@@ -5,17 +5,17 @@ import { StudioDrawing } from "@/components/ideas/StudioDrawing";
 
 export default async function IdeasPage() {
   const ideas = await requireStudio();
-  const summaries = ideas.map(({ slug, number, title, shortTitle, format, category, promise }) => ({ slug, number, title, shortTitle, format, category, promise }));
+  const summaries = ideas.map(({ slug, number, title, shortTitle, format, category, promise, commission }) => ({ slug, number, title, shortTitle, format, category, promise, commission }));
   return <StudioFrame>
     <section className="studio-intro">
-      <div><p className="studio-eyebrow">Private workshop development <span>06 concepts</span></p>
+      <div><p className="studio-eyebrow">Private workshop development <span>{String(ideas.length).padStart(2, "0")} concepts</span></p>
         <h1 className="t-display">Psychology<br /><em>Studio.</em></h1>
         <p className="t-lead">Workshop development.</p>
-        <p className="studio-intro-description">Six ideas you can put into motion. Open a card, change a condition, and see what becomes possible for a team or an organisation.</p>
+        <p className="studio-intro-description">Start with a question from your organisation. Find a format, try a small example and see the piece of work we could develop together.</p>
       </div>
       <div className="studio-intro-art" aria-hidden="true"><StudioDrawing kind="constellation" /><span className="studio-caption">From a thought to something people can try.</span></div>
     </section>
     <StudioCards ideas={summaries} />
-    <aside className="studio-working-note"><span className="studio-label">Try, then imagine</span><p>Each model opens a conversation about a real piece of work. Explore the controls, see the application, and open the development map when you want to go deeper.</p></aside>
+    <aside className="studio-working-note"><span className="studio-label">Work in development</span><p>These are working demonstrations and proposed commissions. Each page names what exists, what you would bring and what remains to agree before delivery.</p></aside>
   </StudioFrame>;
 }
