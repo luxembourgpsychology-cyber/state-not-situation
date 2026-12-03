@@ -16,6 +16,7 @@ export function StudioDrawing({ kind }: { kind: string }) {
       {drawing === 4 ? <><path d="M160 42C131 26 107 29 81 36V111C112 104 136 106 160 121C184 106 208 104 239 111V36C213 29 189 26 160 42ZM160 42V121M97 52C113 48 132 50 145 56M97 66C113 62 132 64 145 70M175 89C190 83 207 82 223 85M175 103C190 97 207 96 223 99"/><path d="M128 14H189L181 7M189 14L181 21M192 139H131L139 132M131 139L139 146" stroke="var(--red)"/></> : null}
       {drawing === 5 ? <><path d="M57 30H119V117H57ZM143 30H205V117H143ZM229 43H268M229 65H268M229 87H268M229 109H252M70 48H105M70 61H99M156 48H191M156 61H185"/><path d="M73 87L83 97L104 77M159 87L169 97L190 77"/><circle cx="249" cy="43" r="4" fill="var(--red)" stroke="var(--red)"/><path d="M214 65L219 65"/></> : null}
       {drawing === 6 ? <><path d="M58 32H132V109H58ZM188 32H262V109H188ZM72 49H115M202 49H245M68 92H77V83H86V76H95V65M198 92H207V81H216V85H225V69H234V75H244M95 121H225M160 109V135"/><circle cx="160" cy="69" r="16"/><path d="M153 69H167M160 62V76" stroke="var(--red)"/><circle cx="225" cy="121" r="4" fill="var(--red)" stroke="var(--red)"/></> : null}
+      {drawing === 7 ? <><circle cx="60" cy="75" r="23"/><circle cx="160" cy="75" r="23"/><circle cx="260" cy="75" r="23"/><path d="M83 75H137M183 75H237M46 111H74M146 111H174M246 111H274M120 45H202V21H260V52"/><path d="m151 74 7 7 12-15" stroke="var(--red)"/><path d="M205 75H235" stroke="var(--red)" strokeWidth="2"/><circle cx="214" cy="75" r="5" fill="var(--red)" stroke="var(--red)"/></> : null}
     </g>
   </svg>;
 }
