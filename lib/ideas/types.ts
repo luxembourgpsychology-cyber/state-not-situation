@@ -22,6 +22,12 @@ export type Idea = {
   journey: { title: string; text: string; branch: BranchId }[];
   week: string[];
   questions: string[];
+  experiment?: StudioExperiment;
 };
 
 export type IdeaSummary = Pick<Idea, "slug" | "number" | "title" | "shortTitle" | "format" | "category" | "promise">;
+import type { EverydayExperiment } from "./experiments-everyday";
+import type { SystemsExperiment } from "./experiments-systems";
+
+export type StudioExperiment = EverydayExperiment | SystemsExperiment;
+
