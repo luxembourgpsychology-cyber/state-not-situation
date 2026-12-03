@@ -35,3 +35,23 @@ resealing the content before deploying.
 
 Pages have noindex/nofollow/noarchive and private, no-store headers. The studio
 is excluded from robots and the sitemap and does not initialise site analytics.
+
+## Interactive demonstrations, 3 December 2026
+
+Each protected detail page can receive an `experiment` from the sealed content.
+Six prop-driven SVG/React demonstrations expose changes in wording, available
+information, fictional perspective, reading order, review focus or deterministic
+rule weights. The original mind map and development material remain in a native
+disclosure beneath the demonstration. Company application and source notes are
+part of the sealed content too. Generic renderers and type declarations contain
+no private case copy.
+
+Controls work through native buttons and range inputs. Pointer lighting and a
+small magnetic response are decorative enhancements; they do not move a hit
+target or convey information alone. Ambient motion has an explicit pause and
+respects reduced-motion preferences. No model APIs, visitor profiling, scoring
+of human traits or persistence of scenario interactions are involved.
+
+The saved project brief is generated locally when the visitor chooses it.
+The organisational enquiry link uses the existing public enquiry page; it does
+not itself send a message or create a booking. Prices are outside this version.

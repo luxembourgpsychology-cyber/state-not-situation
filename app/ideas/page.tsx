@@ -11,11 +11,11 @@ export default async function IdeasPage() {
       <div><p className="studio-eyebrow">Private workshop development <span>06 concepts</span></p>
         <h1 className="t-display">Psychology<br /><em>Studio.</em></h1>
         <p className="t-lead">Workshop development.</p>
-        <p className="studio-intro-description">Open a card to see the thinking behind it. Follow the branches, imagine the experience, and find a small place to begin.</p>
+        <p className="studio-intro-description">Six ideas you can put into motion. Open a card, change a condition, and see what becomes possible for a team or an organisation.</p>
       </div>
       <div className="studio-intro-art" aria-hidden="true"><StudioDrawing kind="constellation" /><span className="studio-caption">From a thought to something people can try.</span></div>
     </section>
     <StudioCards ideas={summaries} />
-    <aside className="studio-working-note"><span className="studio-label">Room to think</span><p>These are working proposals. The people, formats and business possibilities are starting points for a conversation.</p></aside>
+    <aside className="studio-working-note"><span className="studio-label">Try, then imagine</span><p>Each model opens a conversation about a real piece of work. Explore the controls, see the application, and open the development map when you want to go deeper.</p></aside>
   </StudioFrame>;
 }

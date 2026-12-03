@@ -3,6 +3,9 @@ import { Source_Sans_3, IBM_Plex_Mono, Instrument_Serif, Barlow_Semi_Condensed }
 import { siteConfig } from "@/site.config";
 import "../globals.css";
 import "./studio.css";
+import "./experience.css";
+import "./experiences-everyday.css";
+import "./experiences-systems.css";
 
 const source = Source_Sans_3({ weight: ["400", "600"], style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-source", display: "swap" });
 const plex = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-plex", display: "swap" });
