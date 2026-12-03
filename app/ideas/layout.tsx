@@ -6,6 +6,7 @@ import "./studio.css";
 import "./experience.css";
 import "./experiences-everyday.css";
 import "./experiences-systems.css";
+import "./experiences-handover.css";
 
 const source = Source_Sans_3({ weight: ["400", "600"], style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-source", display: "swap" });
 const plex = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-plex", display: "swap" });
